@@ -15,7 +15,7 @@ class TipoMercancia extends Model
     protected $fillable = ['tipo'];
 
     // Un tipo de mercancía puede estar en muchos detalles
-    public function detalles(): HasMany
+    public function detalle(): HasMany
     {
         return $this->hasMany(DetallesPaquete::class, 'tipo_mercancia_id');
     }

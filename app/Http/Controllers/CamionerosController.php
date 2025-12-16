@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 use App\Models\Camioneros;
+use App\Models\Paquete;
+use App\Models\DetallePaquete;
+use OpenApi\Annotations as OA;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\JsonResponse;
@@ -9,11 +12,23 @@ use Illuminate\Validation\Rule;
 class CamionerosController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * @OA\Get(
+     *      path="/api/camioneros",
+     *      operationId="getCamionerosList",
+     *      tags={"Camioneros"},
+     *      summary="Get list of camioneros",
+     *      description="Returns list of camioneros",
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful operation"
+     *       ),
+     *       @OA\Response(response=400, description="Bad request"),
+     *       @OA\Response(response=404, description="Resource Not Found"),
+     * )
      */
     public function index()
     {
-     $camioneros = Camioneros::paginate(2);
+     $camioneros = Camioneros::paginate(10);
      return response()->json([
         "Sucess" => true,
         "Data"=> $camioneros
@@ -21,7 +36,30 @@ class CamionerosController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * @OA\Post(
+     *      path="/api/camioneros",
+     *      operationId="storeCamionero",
+     *      tags={"Camioneros"},
+     *      summary="Store new camionero",
+     *      description="Returns camionero data",
+     *      @OA\RequestBody(
+     *          required=true,
+     *          @OA\JsonContent()
+     *      ),
+     *      @OA\Response(
+     *          response=201,
+     *          description="Successful operation",
+     *          @OA\JsonContent()
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=422,
+     *          description="Validation Error"
+     *      )
+     * )
      */
     public function store(Request $request)
     {
@@ -56,7 +94,35 @@ class CamionerosController extends Controller
     }
 
     /**
-     * Display the specified resource.
+     * @OA\Get(
+     *      path="/api/camioneros/{id}",
+     *      operationId="getCamioneroById",
+     *      tags={"Camioneros"},
+     *      summary="Get camionero information",
+     *      description="Returns camionero data",
+     *      @OA\Parameter(
+     *          name="id",
+     *          description="Camionero id",
+     *          required=true,
+     *          in="path",
+     *          @OA\Schema(
+     *              type="string"
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful operation",
+     *          @OA\JsonContent()
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=404,
+     *          description="Resource Not Found"
+     *      )
+     * )
      */
     public function show(string $camioneros)
     {
@@ -68,7 +134,43 @@ class CamionerosController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * @OA\Put(
+     *      path="/api/camioneros/{id}",
+     *      operationId="updateCamionero",
+     *      tags={"Camioneros"},
+     *      summary="Update existing camionero",
+     *      description="Returns updated camionero data",
+     *      @OA\Parameter(
+     *          name="id",
+     *          description="Camionero id",
+     *          required=true,
+     *          in="path",
+     *          @OA\Schema(
+     *              type="string"
+     *          )
+     *      ),
+     *      @OA\RequestBody(
+     *          required=true,
+     *          @OA\JsonContent()
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful operation",
+     *          @OA\JsonContent()
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=404,
+     *          description="Resource Not Found"
+     *      ),
+     *      @OA\Response(
+     *          response=422,
+     *          description="Validation Error"
+     *      )
+     * )
      */
    public function update(Request $request, string $id)
     {
@@ -110,5 +212,85 @@ class CamionerosController extends Controller
     public function destroy(string $id)
     {
         //
+    }
+
+    /**
+     * @OA\Get(
+     *      path="/api/camioneros/{id}/paquetes",
+     *      operationId="getCamioneroPaquetes",
+     *      tags={"Camioneros"},
+     *      summary="Get list of packages for a camionero",
+     *      description="Returns list of packages with nested relations",
+     *      @OA\Parameter(
+     *          name="id",
+     *          description="Camionero id",
+     *          required=true,
+     *          in="path",
+     *          @OA\Schema(
+     *              type="string"
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful operation",
+     *          @OA\JsonContent()
+     *       ),
+     *      @OA\Response(
+     *          response=404,
+     *          description="Resource Not Found"
+     *      )
+     * )
+     */
+    function listarPaquetes($id){
+        $paquetes = Paquete::with(['camionero', 'estado', 'detalle.tipoMercancia'])
+            ->where('camionero_id', $id)
+            ->get();
+            
+        return response()->json([
+            "success" => true,
+            "data" => $paquetes
+         ], 200);
+    }
+
+    /**
+     * @OA\Get(
+     *      path="/api/paquetes/{id}",
+     *      operationId="getPaqueteDetail",
+     *      tags={"Paquetes"},
+     *      summary="Get package details",
+     *      description="Returns package info with all relations",
+     *      @OA\Parameter(
+     *          name="id",
+     *          description="Paquete id",
+     *          required=true,
+     *          in="path",
+     *          @OA\Schema(
+     *              type="string"
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful operation",
+     *          @OA\JsonContent()
+     *       ),
+     *      @OA\Response(
+     *          response=404,
+     *          description="Resource Not Found"
+     *      )
+     * )
+     */
+    public function verDetallePaquete($id){
+        $paquete = Paquete::with(['camionero', 'estado', 'detalle.tipoMercancia'])->find($id);
+        
+        if (!$paquete) {
+            return response()->json([
+                "success" => false, 
+                "message" => "Paquete no encontrado"
+            ], 404);
+        }
+        return response()->json([
+            "success" => true,
+            "data" => $paquete
+        ], 200);
     }
 }

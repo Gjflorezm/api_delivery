@@ -11,8 +11,10 @@ Route::middleware('auth:sanctum')->group(function(){
  Route::prefix("camioneros")->group(function() {
     Route::get("/", [CamionerosController::class, "index"] );
     Route::post("/", [CamionerosController::class, "store"] );
-    Route::put("/", [CamionerosController::class, "update"] );
+    Route::put("/{camioneros}", [CamionerosController::class, "update"] );
     Route::get("/{camioneros}", [CamionerosController::class, "show"] );
+    Route::get("/{camioneros}/paquetes", [CamionerosController::class, "listarPaquetes"] );
+    Route::get("/paquetes/{id}", [CamionerosController::class, "verDetallePaquete"] );
 });
  });
 Route::get('/user', function (Request $request) {

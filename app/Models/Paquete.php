@@ -28,12 +28,12 @@ class Paquete extends Model
     // Un paquete pertenece a un estado
     public function estado(): BelongsTo
     {
-        return $this->belongsTo(EstadosPaquete::class, 'estado_id');
+        return $this->belongsTo(EstadoPaquete::class, 'estado_id');
     }
 
     // Un paquete tiene un detalle
     public function detalle(): HasOne
     {
-        return $this->hasOne(DetallesPaquete::class, 'paquete_id');
+        return $this->hasOne(DetallePaquete::class, 'paquete_id');
     }
 }
